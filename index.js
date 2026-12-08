@@ -701,7 +701,7 @@ const DRAFT_ID = 1
 });
 
 // Menu SETTING
-bot.action("addsender", async (ctx) => {
+bot.action("p", async (ctx) => {
   const userId = ctx.from.id.toString();
   const waStatus = sock && sock.user ? "✅ Terhubung" : "❌ Tidak Terhubung";
   const ICON_BACK = "5776091084467735768"
@@ -1092,13 +1092,15 @@ bot.command("cekprem", (ctx) => {
 });
 
 const vidthumbnail = "https://files.catbox.moe/dfo13q.jpg";
-bot.command("connect", async (ctx) => {
-   if (ctx.from.id != OWNER_IDS) {
-        return ctx.reply("❌ ☇ Akses hanya untuk pemilik");
-    }
+
+// COMMAND /addsender
+bot.command("addsender", async (ctx) => {
+  if (ctx.from.id != OWNER_IDS) {
+    return ctx.reply("❌ ☇ Akses hanya untuk pemilik");
+  }
     
   const args = ctx.message.text.split(" ")[1];
-  if (!args) return ctx.reply("🪧 ☇ Format: /connect 62×××");
+  if (!args) return ctx.reply("🪧 ☇ Format: /addsender 62×××");
 
   const phoneNumber = args.replace(/[^0-9]/g, "");
   if (!phoneNumber) return ctx.reply("❌ ☇ Nomor tidak valid");
@@ -1134,52 +1136,6 @@ bot.command("connect", async (ctx) => {
     console.error(err);
   }
 });
-
-if (sock) {
-  sock.ev.on("connection.update", async (update) => {
-    if (update.connection === "open" && lastPairingMessage) {
-      const updateConnectionMenu = `
-<blockquote><pre>⬡═―—⊱ ⎧ BASE BY CihuyOnly ⎭ ⊰―—═⬡</pre></blockquote>
-⬡ Number: ${lastPairingMessage.phoneNumber}
-⬡ Pairing Code: ${lastPairingMessage.pairingCode}
-⬡ Status: Connected`;
-
-      try {  
-        await bot.telegram.editMessageCaption(  
-          lastPairingMessage.chatId,  
-          lastPairingMessage.messageId,  
-          undefined,  
-          updateConnectionMenu,  
-          { parse_mode: "HTML" }  
-        );  
-      } catch (e) {  
-      }  
-    }
-  });
-}
-
-if (sock) {
-  sock.ev.on("connection.update", async (update) => {
-    if (update.connection === "open" && lastPairingMessage) {
-      const updateConnectionMenu = `
-<blockquote><pre>⬡═―—⊱ ⎧ BASE BY CihuyOnly ⎭ ⊰―—═⬡</pre></blockquote>
-⌑ Number: ${lastPairingMessage.phoneNumber}
-⌑ Pairing Code: ${lastPairingMessage.pairingCode}
-⌑ Status: Connected`;
-
-      try {  
-        await bot.telegram.editMessageCaption(  
-          lastPairingMessage.chatId,  
-          lastPairingMessage.messageId,  
-          undefined,  
-          updateConnectionMenu,  
-          { parse_mode: "HTML" }  
-        );  
-      } catch (e) {  
-      }  
-    }
-  });
-}
 
 bot.command("resetsession", async (ctx) => {
   if (ctx.from.id != OWNER_IDS) {
