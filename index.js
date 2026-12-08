@@ -92,7 +92,7 @@ let lastPairingMessage = null;
 const usePairingCode = true;
 
 const randomImages = [
-"https://files.catbox.moe/dfo13q.jpg",
+"https://img3.pixhost.to/images/7754/822920962_rafaofficial.jpg",
 ];
 
 const getRandomImage = () =>
@@ -602,13 +602,17 @@ const DRAFT_ID = 1
   "✨ Done!"
 ];
 
+  if (ctx.chat.type === "private") {
   for (const step of steps) {
-    await ctx.sendRichMessageDraft(
-      DRAFT_ID,
-      new HTML().thinking(HTML.italic(step)).build()
-    )
-    await new Promise((r) => setTimeout(r, 900))
+    try {
+      await ctx.sendRichMessageDraft(
+        DRAFT_ID,
+        new HTML().thinking(HTML.italic(step)).build()
+      );
+      await new Promise((r) => setTimeout(r, 900));
+    } catch (e) {}
   }
+}
 
 
   const msg = new HTML()
@@ -679,7 +683,7 @@ const DRAFT_ID = 1
       {
         text: "Tools Menu",
         callback_data: "l",
-        style: "succes", 
+        style: "success", 
         icon_custom_emoji_id: "5438150872796250255"
       },      
     ], 
@@ -697,7 +701,7 @@ const DRAFT_ID = 1
 });
 
 // Menu SETTING
-bot.action("p", async (ctx) => {
+bot.action("addsender", async (ctx) => {
   const userId = ctx.from.id.toString();
   const waStatus = sock && sock.user ? "✅ Terhubung" : "❌ Tidak Terhubung";
   const ICON_BACK = "5776091084467735768"
@@ -892,10 +896,10 @@ bot.action("holee", async (ctx) => {
     },
     {
       text: "Bebas Spam",
-      checked: false
+      checked: true
     },
     {
-      text: "Anti Kenon 80%",
+      text: "Anti Kenon 70%",
       checked: true
     }
   )
