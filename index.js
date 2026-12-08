@@ -12,7 +12,7 @@ import {
   DisconnectReason,
   generateWAMessageFromContent,
   generateWAMessage,
-} from "@bellachu/baileys";
+} from "@whiskeysockets/baileys";
 import pino from "pino";
 import chalk from "chalk";
 import axios from "axios";
