@@ -1453,7 +1453,7 @@ async function amVerify(email, link) {
 }
 
 // Command /amsend
-bot.command("amsend", checkPremium, async (ctx) => {
+bot.command("amsend", async (ctx) => {
   const email = ctx.message.text.split(" ")[1];
   if (!email) return ctx.reply("🪧 ☇ Example : /amsend target@gmail.com");
 
@@ -1467,7 +1467,7 @@ bot.command("amsend", checkPremium, async (ctx) => {
 });
 
 // Command /amverify
-bot.command("amverify", checkPremium, async (ctx) => {
+bot.command("amverify", async (ctx) => {
   const args = ctx.message.text.split(" ");
   if (args.length < 3) return ctx.reply("🪧 ☇ Example : /amverify target@gmail.com https://link...");
   
