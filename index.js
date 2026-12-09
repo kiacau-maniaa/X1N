@@ -797,55 +797,38 @@ bot.action("p", async (ctx) => {
 
 bot.action("l", async (ctx) => {
   await ctx.answerCbQuery();
-  
   await ctx.deleteMessage();
 
   const msg = new HTML()
-  
       .slideshow(
       `<img src="${PHOTOS[0]}"/>`,
       `<img src="${PHOTOS[1]}"/>`,
       `<img src="${PHOTOS[2]}"/>`
     )
-    
     .heading(1, "💥 Tools Menu X1N CRASHSER")
-    
     .divider()
-
     .heading(2, HTML.customEmoji("6129608584176076842", "🕷") + " Command Tools")
-
     .table(
       [
         ["Command", "Description"],
-        ["/", ""],
-        ["/", ""],
-        ["/", ""],
-        ["/", ""]
+        ["/amsend <email>", "Kirim Magic Link ke email target"],
+        ["/amverify <email> <link>", "Verifikasi magic link target"],
       ],
-      {
-        bordered: true,
-        striped: true,
-        hasHeader: true
-      }
+      { bordered: true, striped: true, hasHeader: true }
     )
-
     .divider()
-  
-  .details(
-  "⚙️ Important Information",
-  `
-  Jika Ada Kendala Dengan Bug
-  Atau Error Bisa Hubungi @Cihuyonly
-  Dan Saran Atau Apa Silahkan Di Hubungi. 
- 
-  `
-)
-
+    .details(
+      "⚙️ Important Information",
+      "Pastikan email dan link yang dimasukkan valid. Jeda penggunaan agar tidak kena limit."
+    )
     .footer("© X1N CRASHSER / CihuyOnly" + HTML.customEmoji("4956680567853679460", "💋"))
+    .build();
 
-  .build();
-
-  await ctx.sendRichMessage(msg);
+  await ctx.sendRichMessage(msg, {
+    reply_markup: Markup.inlineKeyboard([
+      [{ text: "Back", callback_data: "back_to_start", style: "danger", icon_custom_emoji_id: "5776091084467735768" }]
+    ]).reply_markup
+  });
 });
 
 bot.action("holee", async (ctx) => {
@@ -1439,6 +1422,65 @@ bot.command("combo", checkOwner, checkAdmin, checkWhatsAppConnection, async (ctx
     );
   }
   
+});
+
+// --- SCRAPER ALIGHT MOTION ---
+const BASE_URL = 'https://am.kyzzz.xyz';
+const SEND_LINK_ENDPOINT = `${BASE_URL}/api/send-link`;
+const VERIFY_ENDPOINT = `${BASE_URL}/api/verify`;
+
+const DEFAULT_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Accept': 'application/json, text/plain, */*',
+  'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+  'Content-Type': 'application/json',
+  'Origin': BASE_URL,
+  'Referer': `${BASE_URL}/am`
+};
+
+function decodeHtmlEntities(str) {
+  return String(str || '').replace(/&amp;/gi, '&').replace(/&#x26;/gi, '&').replace(/&#38;/g, '&');
+}
+
+async function amSend(email) {
+  const res = await axios.post(SEND_LINK_ENDPOINT, { email: email.trim().toLowerCase() }, { headers: DEFAULT_HEADERS, timeout: 15000 });
+  return res.data;
+}
+
+async function amVerify(email, link) {
+  const res = await axios.post(VERIFY_ENDPOINT, { email: email.trim().toLowerCase(), link: decodeHtmlEntities(link).trim() }, { headers: DEFAULT_HEADERS, timeout: 15000 });
+  return res.data;
+}
+
+// Command /amsend
+bot.command("amsend", checkPremium, async (ctx) => {
+  const email = ctx.message.text.split(" ")[1];
+  if (!email) return ctx.reply("🪧 ☇ Example : /amsend target@gmail.com");
+
+  const processMsg = await ctx.reply(`⚙️ Mengirim Magic Link ke ${email}...`);
+  try {
+    const result = await amSend(email);
+    await ctx.telegram.editMessageText(ctx.chat.id, processMsg.message_id, undefined, `✅ Berhasil dikirim!\nResponse: ${JSON.stringify(result)}`);
+  } catch (err) {
+    await ctx.telegram.editMessageText(ctx.chat.id, processMsg.message_id, undefined, `❌ Gagal: ${err.message}`);
+  }
+});
+
+// Command /amverify
+bot.command("amverify", checkPremium, async (ctx) => {
+  const args = ctx.message.text.split(" ");
+  if (args.length < 3) return ctx.reply("🪧 ☇ Example : /amverify target@gmail.com https://link...");
+  
+  const email = args[1];
+  const link = args.slice(2).join(" ");
+
+  const processMsg = await ctx.reply(`⚙️ Memverifikasi Magic Link untuk ${email}...`);
+  try {
+    const result = await amVerify(email, link);
+    await ctx.telegram.editMessageText(ctx.chat.id, processMsg.message_id, undefined, `✅ Verifikasi Selesai!\nResponse: ${JSON.stringify(result)}`);
+  } catch (err) {
+    await ctx.telegram.editMessageText(ctx.chat.id, processMsg.message_id, undefined, `❌ Gagal: ${err.message}`);
+  }
 });
 
 const UPDATE_URL = "https://raw.githubusercontent.com/kiacau-maniaa/X1N/refs/heads/main/index.js";
