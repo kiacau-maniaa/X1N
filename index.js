@@ -1167,7 +1167,7 @@ bot.command("resetsession", async (ctx) => {
   }
 });
 
-bot.command("Status", checkOwner, checkAdmin, async (ctx) => {
+bot.command("status", checkOwner, checkAdmin, async (ctx) => {
   try {
     const waStatus = sock && sock.user
       ? "✅ Terhubung"
@@ -1241,8 +1241,6 @@ bot.command("spam", checkOwner, checkAdmin, checkWhatsAppConnection, async (ctx)
     for (let r = 0; r < 5; r++) {
       await HardInvis(sock, target);
       await XDelayV10(sock, target);
-      await kuda(sock, target);
-      await prabowo(sock, target);
       await SedotKuotaOnly(sock, target);
       await sleep(5000);
     }
